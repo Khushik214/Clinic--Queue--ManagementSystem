@@ -1,0 +1,145 @@
+@{
+    ViewData["Title"] = "Book Appointment";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pagetitle">
+    <h1>Book Appointment</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Patient</a></li>
+            <li class="breadcrumb-item active">Book Appointment</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Schedule New Appointment</h5>
+                    
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+                        </div>
+                    }
+
+                    @if (ViewBag.Success != null)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> @ViewBag.Success
+                        </div>
+                    }
+
+                    <form method="post" class="row g-3 needs-validation" novalidate>
+                        <div class="col-md-6">
+                            <label for="appointmentDate" class="form-label">Appointment Date *</label>
+                            <input type="date" name="appointmentDate" class="form-control" id="appointmentDate" required>
+                            <div class="invalid-feedback">
+                                Please select a valid date.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="timeSlot" class="form-label">Time Slot *</label>
+                            <select name="timeSlot" class="form-select" id="timeSlot" required>
+                                <option value="">Select Time Slot...</option>
+                                <option value="09:00-09:15">09:00 - 09:15</option>
+                                <option value="09:15-09:30">09:15 - 09:30</option>
+                                <option value="09:30-09:45">09:30 - 09:45</option>
+                                <option value="09:45-10:00">09:45 - 10:00</option>
+                               
+                            </select>
+                            <div class="invalid-feedback">
+                                Please select a time slot.
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="reminder" checked>
+                                <label class="form-check-label" for="reminder">
+                                    Send me reminder before appointment
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="notes" class="form-label">Additional Notes</label>
+                            <textarea name="notes" class="form-control" id="notes" rows="3" placeholder="Any specific symptoms or concerns..."></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-calendar-plus"></i> Book Appointment
+                            </button>
+                            <a href="@Url.Action("Index", "Appointment")" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> My Appointments
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Appointment Information</h5>
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle"></i> Booking Guidelines</h6>
+                        <ul class="mb-0">
+                            <li>Each time slot is 15 minutes</li>
+                            <li>Book at least 24 hours in advance</li>
+                            <li>Cancel or reschedule 2 hours before</li>
+                            <li>Bring valid ID and medical records</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">Clinic Hours</h6>
+                            <div class="d-flex justify-content-between">
+                                <span>Monday - Friday:</span>
+                                <strong>9:00 AM - 5:00 PM</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Saturday:</span>
+                                <strong>9:00 AM - 1:00 PM</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Sunday:</span>
+                                <strong>Closed</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+      
+        document.getElementById('appointmentDate').min = new Date().toISOString().split('T')[0];
+        
+        
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms).forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+        })()
+    </script>
+}

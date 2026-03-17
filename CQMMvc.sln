@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.13.35825.156 d17.13
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CQMMvc", "CQMMvc\CQMMvc.csproj", "{A0675A1C-BD07-4747-B676-A925C1C8100D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A0675A1C-BD07-4747-B676-A925C1C8100D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0675A1C-BD07-4747-B676-A925C1C8100D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0675A1C-BD07-4747-B676-A925C1C8100D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0675A1C-BD07-4747-B676-A925C1C8100D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B76F5D23-0055-4DDA-AE18-E8FDCBB6F0E9}
+	EndGlobalSection
+EndGlobal

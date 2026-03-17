@@ -1,0 +1,245 @@
+@{
+    ViewData["Title"] = "Queue Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pagetitle">
+    <h1>Queue Management</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Receptionist</a></li>
+            <li class="breadcrumb-item active">Queue Management</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title">Queue Management</h5>
+                        <div class="d-flex gap-2">
+                            <input type="date" id="queueDate" class="form-control form-control-sm" style="width: 150px;" value="@ViewBag.SelectedDate">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="loadQueue()">
+                                <i class="bi bi-search"></i> Load
+                            </button>
+                        </div>
+                    </div>
+                    
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> @ViewBag.Error
+                        </div>
+                    }
+
+                    @if (Model != null)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Token</th>
+                                        <th>Patient Name</th>
+                                        <th>Phone</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var entry in Model)
+                                    {
+                                        <tr>
+                                            <td><span class="badge bg-primary fs-6">@entry.tokenNumber</span></td>
+                                            <td>@entry.appointment?.patient?.name</td>
+                                            <td>@entry.appointment?.patient?.phone</td>
+                                            <td>@entry.appointment?.timeSlot</td>
+                                            <td>
+                                                @if (entry.status == "waiting")
+                                                {
+                                                    <span class="badge bg-warning">Waiting</span>
+                                                }
+                                                else if (entry.status == "in_progress")
+                                                {
+                                                    <span class="badge bg-info">In Progress</span>
+                                                }
+                                                else if (entry.status == "done")
+                                                {
+                                                    <span class="badge bg-success">Done</span>
+                                                }
+                                                else if (entry.status == "skipped")
+                                                {
+                                                    <span class="badge bg-danger">Skipped</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@entry.status</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    @if (entry.status == "waiting")
+                                                    {
+                                                        <form method="post" asp-action="Update" asp-controller="Queue" asp-route-id="@entry.id" class="d-inline">
+                                                            <input type="hidden" name="status" value="in-progress" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-primary" title="Start Consultation">
+                                                                <i class="bi bi-play-circle"></i>
+                                                            </button>
+                                                        </form>
+                                                        <form method="post" asp-action="Update" asp-controller="Queue" asp-route-id="@entry.id" class="d-inline">
+                                                            <input type="hidden" name="status" value="skipped" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-warning" title="Skip Patient">
+                                                                <i class="bi bi-skip-forward"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    else if (entry.status == "in_progress")
+                                                    {
+                                                        <form method="post" asp-action="Update" asp-controller="Queue" asp-route-id="@entry.id" class="d-inline">
+                                                            <input type="hidden" name="status" value="done" />
+                                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Mark as Done">
+                                                                <i class="bi bi-check-circle"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted">No actions available</span>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No patients in queue for the selected date.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queue Statistics -->
+    <div class="row mt-4">
+        <div class="col-lg-3">
+            <div class="card info-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <span>Waiting</span>
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon rounded-circle d-flex align-items-center justify-content-center bg-warning">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div class="ps-3">
+                            <h6 id="waitingCount">0</h6>
+                            <span class="text-success small pt-1 fw-bold">Patients</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card info-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <span>In Progress</span>
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon rounded-circle d-flex align-items-center justify-content-center bg-info">
+                            <i class="bi bi-play-circle"></i>
+                        </div>
+                        <div class="ps-3">
+                            <h6 id="progressCount">0</h6>
+                            <span class="text-success small pt-1 fw-bold">Patients</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card info-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <span>Completed</span>
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon rounded-circle d-flex align-items-center justify-content-center bg-success">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="ps-3">
+                            <h6 id="doneCount">0</h6>
+                            <span class="text-success small pt-1 fw-bold">Patients</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3">
+            <div class="card info-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <span>Skipped</span>
+                    </h5>
+                    <div class="d-flex align-items-center">
+                        <div class="card-icon rounded-circle d-flex align-items-center justify-content-center bg-danger">
+                            <i class="bi bi-skip-forward"></i>
+                        </div>
+                        <div class="ps-3">
+                            <h6 id="skippedCount">0</h6>
+                            <span class="text-success small pt-1 fw-bold">Patients</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function loadQueue() {
+            const date = document.getElementById('queueDate').value;
+            if (date) {
+                window.location.href = `@Url.Action("Index", "Queue")?date=${date}`;
+            }
+        }
+
+        // Calculate statistics
+        function updateStatistics() {
+            const rows = document.querySelectorAll('tbody tr');
+            let waiting = 0, progress = 0, done = 0, skipped = 0;
+
+            rows.forEach(row => {
+                const statusCell = row.querySelector('td:nth-child(5)');
+                if (statusCell) {
+                    const status = statusCell.textContent.toLowerCase();
+                    if (status.includes('waiting')) waiting++;
+                    else if (status.includes('in progress')) progress++;
+                    else if (status.includes('done')) done++;
+                    else if (status.includes('skipped')) skipped++;
+                }
+            });
+
+            document.getElementById('waitingCount').textContent = waiting;
+            document.getElementById('progressCount').textContent = progress;
+            document.getElementById('doneCount').textContent = done;
+            document.getElementById('skippedCount').textContent = skipped;
+        }
+
+        // Update statistics on page load
+        document.addEventListener('DOMContentLoaded', updateStatistics);
+    </script>
+}

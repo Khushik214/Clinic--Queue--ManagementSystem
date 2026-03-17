@@ -1,0 +1,143 @@
+@{
+    ViewData["Title"] = "Patient Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="pagetitle">
+    <h1>Patient Dashboard</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#">Home</a></li>
+            <li class="breadcrumb-item active">Dashboard</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section dashboard">
+    <div class="row">
+        <!-- My Appointments Card -->
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <span>My Appointments</span>
+                    </h5>
+                    
+                    @if (ViewBag.Appointments != null)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                        <th>Token</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var appointment in ViewBag.Appointments)
+                                    {
+                                        <tr>
+                                            <td>@appointment.appointmentDate?.ToString("yyyy-MM-dd")</td>
+                                            <td>@appointment.timeSlot</td>
+                                            <td>
+                                                @if (appointment.status == "scheduled")
+                                                {
+                                                    <span class="badge bg-info">Scheduled</span>
+                                                }
+                                                else if (appointment.status == "queued")
+                                                {
+                                                    <span class="badge bg-warning">Queued</span>
+                                                }
+                                                else if (appointment.status == "in_progress")
+                                                {
+                                                    <span class="badge bg-primary">In Progress</span>
+                                                }
+                                                else if (appointment.status == "done")
+                                                {
+                                                    <span class="badge bg-success">Done</span>
+                                                }
+                                                else if (appointment.status == "cancelled")
+                                                {
+                                                    <span class="badge bg-danger">Cancelled</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">@appointment.status</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (appointment.queueEntry != null)
+                                                {
+                                                    <span class="badge bg-primary">@appointment.queueEntry.tokenNumber</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <div class="btn-group" role="group">
+                                                    <a href="@Url.Action("Details", "Appointment", new { id = appointment.id })" class="btn btn-sm btn-outline-primary">
+                                                        <i class="bi bi-eye"></i> View
+                                                    </a>
+                                                    @if (appointment.status == "scheduled" || appointment.status == "queued")
+                                                    {
+                                                        <a href="@Url.Action("Create", "Appointment")" class="btn btn-sm btn-outline-success">
+                                                            <i class="bi bi-plus"></i> Book New
+                                                        </a>
+                                                    }
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> No appointments found.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Actions</h5>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <a href="@Url.Action("Create", "Appointment")" class="btn btn-primary w-100 mb-2">
+                                <i class="bi bi-calendar-plus"></i> Book Appointment
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="@Url.Action("Index", "Appointment")" class="btn btn-success w-100 mb-2">
+                                <i class="bi bi-calendar-check"></i> My Appointments
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-info w-100 mb-2">
+                                <i class="bi bi-capsule"></i> My Prescriptions
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-warning w-100 mb-2">
+                                <i class="bi bi-file-medical"></i> My Reports
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
